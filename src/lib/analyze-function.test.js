@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createHandler, readAnalysis } from "./analyze.mjs";
+import { createHandler, readAnalysis } from "../../netlify/functions/analyze.mjs";
 
 const PACKET = {
   month: "2026-02-01",
