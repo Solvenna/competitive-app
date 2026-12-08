@@ -32,7 +32,7 @@ npm i -g netlify-cli
 netlify dev
 ```
 
-`ANTHROPIC_API_KEY` has to be available to that process. Locally, `netlify dev` pulls env vars from the linked site, or you can export the key in your shell. Do not commit it, and do not put it in a file that gets pushed. Production and deploy previews read it from the Netlify site's environment variables (Site configuration → Environment variables). The model is `claude-sonnet-4-5-20250929`.
+`ANTHROPIC_API_KEY` has to be available to that process. Locally, `netlify dev` pulls env vars from the linked site, or you can export the key in your shell. Do not commit it, and do not put it in a file that gets pushed. Production and deploy previews read it from the Netlify site's environment variables (Site configuration → Environment variables). The model is `claude-sonnet-5-5`, with `output_config.effort` set to `medium` and `max_tokens` of 2048.
 
 If the function is missing or returns an error, the page falls back to a canned Best Buy sample so the layout still renders.
 

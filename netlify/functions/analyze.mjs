@@ -17,7 +17,13 @@ const MAX_BODY = 120_000;
 const MAX_COMPARE = 12;
 const MAX_METRICS = 24;
 const MAX_NAME = 180;
-const MODEL = "claude-sonnet-4-5-20250929";
+const MODEL = "claude-sonnet-5-5";
+// Thinking shares this budget with the JSON. 2048 fits a short adaptive think
+// plus the answer on the newer tokenizer. A higher ceiling can outlast the
+// 26s function timeout if the model spends the whole budget.
+const MAX_TOKENS = 2048;
+// Starting effort for a latency-sensitive read. Adaptive thinking stays on.
+const EFFORT = "medium";
 const CACHE_LIMIT = 40;
 const CACHE_VERSION = "playbook-v1";
 
@@ -270,6 +276,10 @@ export function cacheKey(packet) {
 }
 
 export function readAnalysis(payload) {
+  // Thinking shares max_tokens with the answer. A capped response can still
+  // hold partial JSON that parses; that is not a finished read.
+  if (payload?.stop_reason === "max_tokens") return null;
+
   const blocks = Array.isArray(payload?.content) ? payload.content : [];
   const text = blocks
     .filter((block) => block?.type === "text" && typeof block.text === "string")
@@ -361,9 +371,10 @@ export function createHandler({ env = process.env, fetchImpl = globalThis.fetch 
         },
         body: JSON.stringify({
           model: MODEL,
-          max_tokens: 1200,
+          max_tokens: MAX_TOKENS,
           system: SYSTEM,
           output_config: {
+            effort: EFFORT,
             format: { type: "json_schema", schema: SCHEMA },
           },
           messages: [
