@@ -859,6 +859,7 @@ h3 {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 0.85rem;
+  margin-top: 1.1rem;
   display: flex;
 }
 .gate-primary,
