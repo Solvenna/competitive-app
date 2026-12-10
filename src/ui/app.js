@@ -463,7 +463,11 @@ export function startApp(root) {
           .join("");
         return `<tr${lockedRow ? ` class="locked-row" inert` : ""}>
         <th scope="row" class="metric">
-          <button type="button" class="metric-label" data-definition="${escapeHtml(definition)}" aria-label="${escapeHtml(label)}">${escapeHtml(label)}</button>
+          <button type="button" class="metric-label" data-definition="${escapeHtml(definition)}" aria-label="${escapeHtml(label)}">${escapeHtml(label)}</button>${
+            metric.id === "quicklift_score"
+              ? `<button type="button" class="doc-link doc-link--row" data-doc="score" data-doc-link="score_row">How is this calculated?</button>`
+              : ""
+          }
         </th>
         ${cells}
       </tr>`;
@@ -540,7 +544,7 @@ export function startApp(root) {
   function unlockCard(focal) {
     return `<div class="unlock-card" role="region" aria-labelledby="unlock-title">
       <h3 id="unlock-title">See the full benchmark for ${escapeHtml(focal.name)}</h3>
-      <p>Every metric, the at-a-glance charts, and all Priority Plays. Free with an email or phone number.</p>
+      <p>Every metric, the at-a-glance charts, and all Priority Plays. Free with your name and email.</p>
       <button type="button" class="gate-primary" data-unlock>${LOCK_ICON} Unlock the full report</button>
     </div>`;
   }
@@ -653,7 +657,10 @@ export function startApp(root) {
       </div>
     </section>
     <section class="panel opportunities" aria-labelledby="opportunities-title">
-      <h2 id="opportunities-title">Priority Plays</h2>
+      <div class="opp-head">
+        <h2 id="opportunities-title">Priority Plays</h2>
+        <button type="button" class="doc-link" data-doc="data" data-doc-link="priority_plays">About our data</button>
+      </div>
       <div id="opportunities-body" aria-live="polite"></div>
     </section>
     <p id="live-status" class="vh" aria-live="polite"></p>
