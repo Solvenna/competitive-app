@@ -787,9 +787,20 @@ h3 {
   font-size: 0.95rem;
 }
 .gate-fields {
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 0.45rem 0.65rem;
   display: grid;
+}
+.gate-field {
+  min-width: 0;
+}
+.gate-field--wide {
+  grid-column: 1 / -1;
+}
+@media (width<=420px) {
+  .gate-fields {
+    grid-template-columns: 1fr;
+  }
 }
 .gate p.gate-honeypot {
   position: absolute;
@@ -1109,6 +1120,8 @@ button.chip .chip-domain {
   border-radius: 12px;
   max-width: 100%;
   overflow-x: auto;
+  /* Contains the absolutely positioned .vh text in cells, so it can't widen the page on phones. */
+  position: relative;
 }
 table {
   --companies: 6;
@@ -1657,5 +1670,211 @@ code {
   .site-nav-cta {
     display: block;
     text-align: center;
+  }
+}
+
+/* Methodology links and dialog (src/ui/doc-modal.js). Copy lives in src/content/. */
+.doc-link {
+  color: var(--blue-deep);
+  font: inherit;
+  text-underline-offset: 0.16em;
+  cursor: pointer;
+  background: 0 0;
+  border: 0;
+  padding: 0.15rem 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.doc-link:hover {
+  color: var(--accent-deep);
+}
+.doc-link--row {
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  text-align: left;
+  display: block;
+}
+.opp-head {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  display: flex;
+}
+.opp-head h2 {
+  margin: 0;
+}
+.doc-modal {
+  width: min(46rem, 100vw - 1.5rem);
+  max-width: none;
+  max-height: min(48rem, 100dvh - 2rem);
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 24px 60px #05283f47;
+}
+.doc-modal[open] {
+  flex-direction: column;
+  display: flex;
+}
+.doc-modal::backdrop {
+  background: #010c168c;
+}
+.doc-modal-head {
+  border-bottom: 1px solid var(--line);
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1.05rem;
+  display: flex;
+}
+.doc-modal-head h2 {
+  color: var(--navy);
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.doc-modal-close {
+  border: 2px solid var(--navy);
+  min-height: 2.5rem;
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+  background: #fff;
+  border-radius: 10px;
+  flex: none;
+  padding: 0.3rem 0.85rem;
+  font-weight: 700;
+}
+.doc-modal-body {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  flex: auto;
+  min-height: 0;
+  padding: 0.25rem 1.05rem 1.25rem;
+  overflow-y: auto;
+}
+.doc-modal-body:focus-visible {
+  outline-offset: -2px;
+}
+.doc-copy {
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+.doc-copy h3 {
+  color: var(--navy);
+  margin: 1.25rem 0 0.35rem;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.doc-copy h4 {
+  color: var(--navy);
+  margin: 1rem 0 0.3rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+.doc-copy p {
+  margin: 0 0 0.75rem;
+}
+.doc-copy ul,
+.doc-copy ol {
+  margin: 0 0 0.85rem;
+  padding-left: 1.35rem;
+}
+.doc-copy li + li {
+  margin-top: 0.3rem;
+}
+.doc-copy strong {
+  color: var(--navy);
+  font-weight: 600;
+}
+.doc-copy ul.doc-columns {
+  column-gap: 2rem;
+  columns: 2;
+  padding-left: 0;
+  list-style: none;
+}
+.doc-copy ul.doc-columns li {
+  break-inside: avoid;
+  margin: 0 0 0.2rem;
+}
+.doc-copy table {
+  border-collapse: collapse;
+  table-layout: auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0.25rem 0 1rem;
+  font-size: 0.94rem;
+}
+.doc-copy th,
+.doc-copy td {
+  border: 1px solid var(--line-strong);
+  text-align: left;
+  vertical-align: top;
+  padding: 0.4rem 0.6rem;
+}
+.doc-copy thead th {
+  color: var(--navy);
+  background: #f4f7fb;
+  font-size: inherit;
+  font-weight: 700;
+}
+.doc-copy hr {
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  margin: 1rem 0;
+}
+/* Formulas from the weighting doc, drawn in HTML: <var> is a variable, .eq-frac a fraction. */
+.doc-copy .eq {
+  text-align: center;
+  font-family: "Cambria Math", Cambria, "STIX Two Math", "Times New Roman", serif;
+  font-size: 1.05rem;
+  overflow-x: auto;
+  margin: 0.5rem 0 1rem;
+  padding: 0.25rem 0;
+}
+.doc-copy .eq var {
+  font-style: italic;
+}
+.eq-frac {
+  text-align: center;
+  vertical-align: middle;
+  margin: 0 0.15em;
+  display: inline-flex;
+  flex-direction: column;
+}
+.eq-num {
+  padding: 0 0.3em 0.1em;
+}
+.eq-den {
+  border-top: 1px solid currentColor;
+  padding: 0.1em 0.3em 0;
+}
+@media (width<=560px) {
+  .doc-modal {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+  .doc-modal-head {
+    padding: 0.7rem 0.85rem;
+  }
+  .doc-modal-head h2 {
+    font-size: 1.1rem;
+  }
+  .doc-modal-body {
+    padding: 0.25rem 0.85rem 1rem;
+  }
+  .doc-copy ul.doc-columns {
+    columns: 1;
+  }
+  .doc-copy .eq {
+    font-size: 0.95rem;
   }
 }

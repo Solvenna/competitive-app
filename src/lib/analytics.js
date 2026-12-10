@@ -2,7 +2,7 @@
  * Pushes an event to the GTM dataLayer. GTM (GTM-M4WH8GX, shared with
  * solvenna.com) turns these into GA4 events. Every event name gets a
  * "radar_" prefix so Radar events stay apart from solvenna.com's in the
- * shared container. Never pass the visitor's email or phone number here:
+ * shared container. Never pass the visitor's name or email here:
  * GA4 forbids PII in event parameters.
  */
 
@@ -11,7 +11,7 @@
 // sets all of them: keys an event doesn't use go out as undefined, which
 // clears what an earlier event left behind instead of letting it leak into
 // this one. Add a key here when the GA4 tag gains a parameter.
-const PARAM_KEYS = ["gate_variant", "contact_method", "form_name"];
+const PARAM_KEYS = ["gate_variant", "form_name", "methodology_doc", "link_location"];
 
 export function track(event, params = {}) {
   const target = globalThis.window;

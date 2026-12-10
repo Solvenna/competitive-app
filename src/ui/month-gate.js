@@ -1,5 +1,5 @@
 import { track } from "../lib/analytics.js";
-import { classifyContact, contactErrorMessage } from "../lib/contact.js";
+import { LEAD_FIELDS, leadEventParams, validateLead } from "../lib/contact.js";
 import { readComparisonContext } from "./comparison-context.js";
 import { isReportUnlocked, onReportUnlock, unlockReport } from "./report-lock.js";
 
@@ -8,19 +8,19 @@ const VARIANTS = {
     title: "See the full year against your peers",
     copy: "This demo stays on February 2026. Solvenna keeps the rest of the monthly history for this benchmark and turns it into a clear plan: where you trail peers, which channels are not earning their spend, and where to invest next so you can win share.",
     submit: "Get the full monthly analysis",
-    successTitle: "Thanks, we have your note",
+    successTitle: "Thanks, we have your details",
     successCopy: "Solvenna will follow up with the full monthly history and a short read on what to fix first.",
   },
   report: {
     title: "Unlock the full benchmark report",
-    copy: "See every metric against your competitors, the at-a-glance charts, and all of your Priority Plays. Leave an email or phone number and the full report opens right away.",
+    copy: "See every metric against your competitors, the at-a-glance charts, and all of your Priority Plays. Leave your name and email and the full report opens right away.",
     submit: "Unlock the full report",
     successTitle: "Your full report is unlocked",
     successCopy: "Close this to read the rest of the benchmark. Solvenna will also follow up with the monthly history and a short read on what to fix first.",
   },
   header: {
     title: "Get your full competitive benchmark",
-    copy: "Unlock every metric against your competitors, the at-a-glance charts, and all of your Priority Plays. Leave an email or phone number and the full report opens right away.",
+    copy: "Unlock every metric against your competitors, the at-a-glance charts, and all of your Priority Plays. Leave your name and email and the full report opens right away.",
     submit: "Get the full report",
     successTitle: "Your full report is unlocked",
     successCopy: "Close this to read the rest of the benchmark. Solvenna will also follow up with the monthly history and a short read on what to fix first.",
@@ -64,8 +64,7 @@ function resetGate() {
     error.hidden = true;
     error.textContent = "";
   }
-  const contact = form?.contact;
-  contact?.removeAttribute("aria-invalid");
+  clearFieldErrors();
   const button = form?.querySelector('button[type="submit"]');
   if (button) {
     button.disabled = false;
@@ -74,27 +73,62 @@ function resetGate() {
   dialog?.setAttribute("aria-labelledby", "month-gate-title");
 }
 
-function showError(message, field) {
-  const { dialog, form, error } = formElements();
+function fieldError(name) {
+  return document.querySelector(`#gate-${name}-error`);
+}
+
+/** One message under each failing field, linked by aria-describedby; focus goes to the first. */
+function showFieldErrors(errors) {
+  const { dialog, form } = formElements();
+  if (!dialog?.open || !form) return;
+  clearError();
+  let first = null;
+  for (const name of LEAD_FIELDS) {
+    const input = form.elements[name];
+    const error = fieldError(name);
+    const message = errors[name];
+    if (error) {
+      error.textContent = message || "";
+      error.hidden = !message;
+    }
+    if (message) {
+      input?.setAttribute("aria-invalid", "true");
+      first = first || input;
+    } else {
+      input?.removeAttribute("aria-invalid");
+    }
+  }
+  first?.focus();
+}
+
+function clearFieldErrors() {
+  const { form } = formElements();
+  for (const name of LEAD_FIELDS) {
+    form?.elements[name]?.removeAttribute("aria-invalid");
+    const error = fieldError(name);
+    if (error) {
+      error.hidden = true;
+      error.textContent = "";
+    }
+  }
+}
+
+/** Form-level message, for a send that failed after the fields passed. */
+function showError(message) {
+  const { dialog, error } = formElements();
   if (!dialog?.open) return;
   if (error) {
     error.textContent = message;
     error.hidden = false;
   }
-  form?.contact?.removeAttribute("aria-invalid");
-  if (field) {
-    field.setAttribute("aria-invalid", "true");
-    field.focus();
-  }
 }
 
 function clearError() {
-  const { form, error } = formElements();
+  const { error } = formElements();
   if (error) {
     error.hidden = true;
     error.textContent = "";
   }
-  form?.contact?.removeAttribute("aria-invalid");
 }
 
 function showSuccess() {
@@ -109,16 +143,17 @@ function showSuccess() {
 async function submitGate(event) {
   event.preventDefault();
   const form = event.currentTarget;
-  const contact = form.contact.value.trim();
-  const kind = classifyContact(contact);
-  if (!kind) {
-    showError(contactErrorMessage(contact), form.contact);
+  const { values, errors } = validateLead(
+    Object.fromEntries(LEAD_FIELDS.map((name) => [name, form.elements[name]?.value])),
+  );
+  if (Object.keys(errors).length) {
+    showFieldErrors(errors);
     return;
   }
 
   clearError();
-  form.contact.value = contact;
-  form.elements["contact-kind"].value = kind;
+  clearFieldErrors();
+  for (const name of LEAD_FIELDS) form.elements[name].value = values[name];
   const context = readComparisonContext();
   form.elements["selected-company"].value = context.company;
   form.elements["compare-to"].value = context.competitors;
@@ -137,11 +172,11 @@ async function submitGate(event) {
       body: new URLSearchParams(new FormData(form)).toString(),
     });
     if (!response.ok) throw new Error(String(response.status));
-    track("generate_lead", { form_name: "benchmark-lead", gate_variant: variantName, contact_method: kind });
+    track("generate_lead", leadEventParams(variantName));
     showSuccess();
     unlockReport();
   } catch {
-    showError("We couldn’t send that just now. Try again in a moment.", form.contact);
+    showError("We couldn’t send that just now. Try again in a moment.");
   } finally {
     if (button) {
       button.disabled = false;

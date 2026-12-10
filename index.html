@@ -117,6 +117,7 @@
             <button type="button" id="header-cta" class="gate-primary hero-cta">Get the full report</button>
             <a class="hero-secondary" href="#setup">Try the free sample ↓</a>
             <p class="hero-note">Sample data from February 2026</p>
+            <button type="button" class="doc-link" data-doc="data" data-doc-link="hero">About our data</button>
           </div>
         </div>
       </header>
@@ -141,8 +142,9 @@
       hidden
     >
       <input type="hidden" name="form-name" value="benchmark-lead" />
-      <input type="text" name="contact" />
-      <input type="text" name="contact-kind" />
+      <input type="text" name="first-name" />
+      <input type="text" name="last-name" />
+      <input type="email" name="email" />
       <input type="text" name="selected-company" />
       <input type="text" name="compare-to" />
       <input type="text" name="page-url" />
@@ -152,7 +154,6 @@
     <dialog id="month-gate" class="gate" aria-labelledby="month-gate-title">
       <form id="month-gate-form" name="benchmark-lead" method="POST" action="/" novalidate>
         <input type="hidden" name="form-name" value="benchmark-lead" />
-        <input type="hidden" name="contact-kind" value="" />
         <input type="hidden" name="selected-company" value="" />
         <input type="hidden" name="compare-to" value="" />
         <input type="hidden" name="page-url" value="" />
@@ -165,20 +166,50 @@
           This demo stays on February 2026. Solvenna keeps the rest of the monthly history for this benchmark and turns it into a clear plan: where you trail peers, which channels are not earning their spend, and where to invest next so you can win share.
         </p>
         <div class="gate-fields">
-          <label for="gate-contact">
-            Email or phone
-            <input
-              id="gate-contact"
-              name="contact"
-              type="text"
-              autocomplete="on"
-              spellcheck="false"
-              aria-required="true"
-              aria-describedby="month-gate-hint month-gate-error"
-            />
-          </label>
+          <div class="gate-field">
+            <label for="gate-first-name">
+              First name
+              <input
+                id="gate-first-name"
+                name="first-name"
+                type="text"
+                autocomplete="given-name"
+                aria-required="true"
+                aria-describedby="gate-first-name-error"
+              />
+            </label>
+            <p class="gate-error" id="gate-first-name-error" hidden></p>
+          </div>
+          <div class="gate-field">
+            <label for="gate-last-name">
+              Last name
+              <input
+                id="gate-last-name"
+                name="last-name"
+                type="text"
+                autocomplete="family-name"
+                aria-required="true"
+                aria-describedby="gate-last-name-error"
+              />
+            </label>
+            <p class="gate-error" id="gate-last-name-error" hidden></p>
+          </div>
+          <div class="gate-field gate-field--wide">
+            <label for="gate-email">
+              Email
+              <input
+                id="gate-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                spellcheck="false"
+                aria-required="true"
+                aria-describedby="gate-email-error"
+              />
+            </label>
+            <p class="gate-error" id="gate-email-error" hidden></p>
+          </div>
         </div>
-        <p class="gate-hint" id="month-gate-hint">An email address or a phone number is enough.</p>
         <p class="gate-error" id="month-gate-error" role="alert" hidden></p>
         <div class="gate-actions">
           <button type="submit" class="gate-primary">Get the full monthly analysis</button>
@@ -186,7 +217,7 @@
         </div>
       </form>
       <div id="month-gate-success" class="gate-success" hidden>
-        <h2 id="month-gate-success-title">Thanks, we have your note</h2>
+        <h2 id="month-gate-success-title">Thanks, we have your details</h2>
         <p id="month-gate-success-copy">
           Solvenna will follow up with the full monthly history and a short read on what to fix first.
         </p>
@@ -197,6 +228,14 @@
           <button type="button" class="gate-close" id="month-gate-success-close">Close</button>
         </div>
       </div>
+    </dialog>
+
+    <dialog id="doc-modal" class="doc-modal" aria-labelledby="doc-modal-title">
+      <div class="doc-modal-head">
+        <h2 id="doc-modal-title"></h2>
+        <button type="button" class="doc-modal-close" id="doc-modal-close">Close</button>
+      </div>
+      <div id="doc-modal-body" class="doc-modal-body doc-copy" tabindex="0" role="document"></div>
     </dialog>
 
     <div id="metric-tooltip" class="metric-tooltip" role="tooltip" hidden></div>
